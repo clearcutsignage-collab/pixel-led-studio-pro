@@ -17,10 +17,35 @@ jobs:
       - uses: actions/setup-node@v6
         with:
           node-version: 24
+
+      - name: Find project folder
+        id: project
+        shell: pwsh
+        run: |
+          function Find-Project {
+            Get-ChildItem -Recurse -Filter package.json |
+              Where-Object { $_.FullName -notmatch 'node_modules' -and (Test-Path (Join-Path $_.DirectoryName 'electron/main.js')) } |
+              Select-Object -First 1
+          }
+          $pkg = Find-Project
+          if (-not $pkg) {
+            Get-ChildItem -Filter *.zip | ForEach-Object { Expand-Archive $_.FullName -DestinationPath unzipped -Force }
+            $pkg = Find-Project
+          }
+          if (-not $pkg) {
+            Write-Host "Files in this repository:"
+            git ls-files
+            throw "No folder contains both package.json and electron/main.js"
+          }
+          "dir=$($pkg.DirectoryName)" >> $env:GITHUB_OUTPUT
+
       - run: npm install
+        working-directory: ${{ steps.project.outputs.dir }}
       - run: npm run dist
+        working-directory: ${{ steps.project.outputs.dir }}
+
       - uses: actions/upload-artifact@v6
         with:
           name: PixelLEDStudioPro-windows
-          path: dist/*.exe
+          path: ${{ steps.project.outputs.dir }}/dist/*.exe
           if-no-files-found: error
