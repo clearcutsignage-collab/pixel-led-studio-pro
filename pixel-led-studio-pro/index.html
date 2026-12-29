@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pixel LED Studio Pro</title><link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header>
+  <h1>Pixel LED Studio Pro</h1>
+  <button data-toggle="left">Design panel</button><button data-toggle="right">Effects panel</button>
+  <span class="gap"></span>
+  <button id="undo">Undo</button><button id="redo">Redo</button>
+  <button id="save">Save JSON</button><label class="btn">Load JSON<input type="file" id="load" accept=".json" hidden></label>
+  <button id="export" class="primary">Export video</button>
+</header>
+<main>
+<aside id="left">
+  <h2>Canvas</h2>
+  <label>Preset<select id="preset"><option value="">Custom</option><option>64x32</option><option>128x64</option><option>256x128</option><option>320x180</option></select></label>
+  <label>Width<input type="number" data-k="w" min="8" max="1920"></label>
+  <label>Height<input type="number" data-k="h" min="8" max="1080"></label>
+  <label><input type="checkbox" id="grid" checked> LED preview grid</label>
+  <h2>Lettering</h2>
+  <label>Text<input type="text" data-k="text"></label>
+  <label>Font<select data-k="font"><option>Arial Black</option><option>Impact</option><option>Arial</option><option>Verdana</option><option>Georgia</option><option>Courier New</option></select></label>
+  <label>Size (px)<input type="number" data-k="size" min="6" max="900"></label>
+  <label>Letter spacing<input type="number" data-k="spacing" min="-10" max="100"></label>
+  <label><input type="checkbox" data-k="bold"> Bold</label>
+  <label class="btn">Upload PNG/SVG mask<input type="file" id="maskfile" accept=".png,.svg" hidden></label>
+  <button id="clearmask">Use text instead</button>
+  <h2>Layers</h2>
+  <label>Mode<select data-k="mode"><option value="dual">Combined (dual)</option><option value="border">Outer border only</option><option value="fill">Inner fill only</option></select></label>
+  <label>Border width<input type="range" data-k="borderPx" min="1" max="4"></label>
+</aside>
+<section id="stage"><div id="screen"><canvas id="led"></canvas><div id="gridlay"></div></div><p id="status" role="status"></p></section>
+<aside id="right">
+  <div id="layers"></div>
+  <h2>Program sequence</h2>
+  <label>Duration (s)<input type="number" id="pdur" value="5" min="1" max="60"></label>
+  <button id="add">Add current look</button>
+  <ol id="queue"></ol>
+  <label>Transition (s)<input type="number" data-k="trans" min="0" max="2" step="0.1"></label>
+  <label><input type="checkbox" id="playseq"> Preview sequence</label>
+  <h2>Custom effect script</h2>
+  <p>Body of <code>(ctx, w, h, t, colors)</code>. Draw on black, then pick “custom” as a layer effect. Only run scripts you trust.</p>
+  <textarea id="script" rows="8" spellcheck="false"></textarea>
+  <button id="apply">Apply script</button>
+  <h2>Export</h2>
+  <label>Length<select id="xmode"><option value="time">Fixed duration</option><option value="seq">Full sequence</option></select></label>
+  <label>Seconds<input type="number" id="xdur" value="10" min="3" max="60"></label>
+  <label>FPS<select id="fps"><option>25</option><option>30</option></select></label>
+  <label>Format<select id="format"><option value="webm">WebM</option><option value="mp4">MP4</option></select></label>
+  <label><input type="checkbox" id="loop" checked> Seamless loop</label>
+  <progress id="bar" value="0" max="1"></progress>
+</aside>
+</main>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
